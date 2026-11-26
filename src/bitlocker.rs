@@ -268,7 +268,7 @@ fn scan_chunk_range(
 
         let scanned = progress.fetch_add(1, Ordering::Relaxed) + 1;
         maybe_emit_progress(callbacks, scanned, chunk_count);
-        if scanned == 1 || scanned % 256 == 0 || scanned == chunk_count {
+        if scanned == 1 || scanned.is_multiple_of(256) || scanned == chunk_count {
             log::info!("bitlocker scan progress: {scanned}/{chunk_count} chunks");
         }
     }
@@ -318,7 +318,7 @@ fn emit_hits(callbacks: &BitlockerScanCallbacks, hits: &[BitlockerHit]) {
 }
 
 fn maybe_emit_progress(callbacks: &BitlockerScanCallbacks, current: u64, total: u64) {
-    if current != 1 && current != total && current % 32 != 0 {
+    if current != 1 && current != total && !current.is_multiple_of(32) {
         return;
     }
 
@@ -337,20 +337,19 @@ where
 {
     for j in 0..buf.len().saturating_sub(128) {
         for tag in TAGS {
-            if buf[j..].starts_with(*tag) {
-                if let Some(material) =
+            if buf[j..].starts_with(tag)
+                && let Some(material) =
                     FveMaterial::parse_from_tag(std::str::from_utf8(tag).unwrap(), &buf[j..])
-                {
-                    on_match(base_addr + j as u64, tag, &material);
-                }
+            {
+                on_match(base_addr + j as u64, tag, &material);
             }
         }
 
         for sig in SIGNATURES {
-            if buf[j..].starts_with(*sig) {
-                if let Some(material) = FveMaterial::parse_from_signature(sig, &buf[j..]) {
-                    on_match(base_addr + j as u64, b"SIG ", &material);
-                }
+            if buf[j..].starts_with(sig)
+                && let Some(material) = FveMaterial::parse_from_signature(sig, &buf[j..])
+            {
+                on_match(base_addr + j as u64, b"SIG ", &material);
             }
         }
     }

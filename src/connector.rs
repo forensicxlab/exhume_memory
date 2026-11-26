@@ -20,6 +20,10 @@ pub struct ConnectorOptions {
 }
 
 #[derive(Clone)]
+#[expect(
+    clippy::large_enum_variant,
+    reason = "Connector handles retain their inline public representation."
+)]
 pub enum Connector {
     Pcileech(memflow_pcileech::PciLeech),
     #[cfg(target_os = "linux")]
@@ -162,8 +166,7 @@ fn contiguous_metadata_range(metadata: PhysicalMemoryMetadata) -> Result<Vec<Phy
         .to_umem()
         .checked_add(1)
         .ok_or_else(|| anyhow!("connector maximum physical address overflows"))?;
-    let size = u64::try_from(metadata.real_size)
-        .map_err(|_| anyhow!("connector real size does not fit u64"))?;
+    let size = metadata.real_size;
     let start = end.checked_sub(size).ok_or_else(|| {
         anyhow!("connector real size exceeds its reported physical address envelope")
     })?;

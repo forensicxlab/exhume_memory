@@ -355,7 +355,7 @@ impl MemoryService {
 
         let mut connector = self.open_connector()?;
         let end = crate::connector::resolve_physical_end(connector.clone(), request.end)?;
-        if end <= DUMP_START {
+        if end == DUMP_START {
             anyhow::bail!("invalid range: end must be greater than start");
         }
         let file = File::create(&request.output).with_context(|| {
@@ -421,7 +421,7 @@ impl MemoryService {
 }
 
 fn should_emit_progress_update(current: u64, total: u64) -> bool {
-    current == 1 || current == total || current % 32 == 0
+    current == 1 || current == total || current.is_multiple_of(32)
 }
 
 fn emit_progress(callback: &Option<ProgressCallback>, current: u64, total: u64, message: String) {
