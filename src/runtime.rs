@@ -65,6 +65,9 @@ const RUNTIME_RELATIVE_DIRS: &[&str] = &[
     // Legacy Thanatology development layout.
     "binaries/bin-macos/LeechCore/runtime",
     "src-tauri/binaries/bin-macos/LeechCore/runtime",
+    // macOS app bundles keep signed dynamic libraries alongside frameworks.
+    #[cfg(target_os = "macos")]
+    "Frameworks",
     "Resources/leechcore-runtime",
     "Resources/binaries/bin-macos/LeechCore/runtime",
     "",
@@ -356,6 +359,21 @@ mod tests {
         add_runtime_marker(&runtime_dir);
 
         let selected = find_runtime_dir_from(None, None, Some(&contents.join("MacOS/thanatology")))
+            .expect("runtime directory");
+
+        assert_eq!(selected, fs::canonicalize(runtime_dir).unwrap());
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn prefers_signed_frameworks_over_resource_libraries() {
+        let fixture = TestDir::new("frameworks");
+        let contents = fixture.path().join("Example.app/Contents");
+        let runtime_dir = contents.join("Frameworks");
+        add_runtime_marker(&runtime_dir);
+        add_runtime_marker(&contents.join("Resources/leechcore-runtime"));
+
+        let selected = find_runtime_dir_from(None, None, Some(&contents.join("MacOS/example")))
             .expect("runtime directory");
 
         assert_eq!(selected, fs::canonicalize(runtime_dir).unwrap());
