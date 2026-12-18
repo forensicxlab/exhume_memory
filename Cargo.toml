@@ -1,6 +1,6 @@
 [package]
 name = "exhume_memory"
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
 rust-version = "1.92"
 description = "Volatile memory forensics for exhume"
@@ -28,7 +28,7 @@ rayon = "1.8"
 memchr = "2.7"
 indicatif = { version = "0.17", features = ["rayon"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 libloading = "0.8"
 prettytable = "0.10"
 
